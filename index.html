@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relative Speed Race ⚡ — Sana vs Sahala</title>
+  <meta name="description" content="A fun, animated comic-style physics demo starring Sana and Sahala!" />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0f0c1a; --surface:#1a1530; --surface2:#221e3a;
+      --a1:#ff6b6b; --a2:#4ecdc4; --a3:#ffe66d; --a4:#a855f7;
+      --text:#f0eaff; --muted:#9b8ec4; --border:rgba(168,85,247,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+      background-image:radial-gradient(ellipse at 20% 50%,rgba(168,85,247,.08) 0%,transparent 60%),
+                       radial-gradient(ellipse at 80% 20%,rgba(78,205,196,.08) 0%,transparent 60%)}
+
+    /* HEADER */
+    header{text-align:center;padding:2rem 1rem .8rem}
+    .title-badge{display:inline-block;background:linear-gradient(135deg,#ff6b6b,#a855f7,#4ecdc4);border-radius:50px;padding:.2rem .3rem;margin-bottom:.5rem}
+    .title-inner{background:var(--bg);border-radius:46px;padding:.3rem 1.4rem}
+    .title-badge span{font-family:'Bangers',cursive;font-size:clamp(2rem,6vw,3.8rem);letter-spacing:.05em;
+      background:linear-gradient(90deg,#ff6b6b,#ffe66d,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .subtitle{font-size:clamp(.85rem,2.5vw,1.05rem);color:var(--muted);font-weight:600;margin-top:.4rem}
+    .prof-tag{display:inline-block;background:rgba(255,230,109,.12);border:1px solid rgba(255,230,109,.3);
+      color:var(--a3);border-radius:20px;font-size:.78rem;font-weight:700;padding:.2rem .8rem;margin-top:.6rem;letter-spacing:.04em}
+
+    /* LAYOUT */
+    .container{max-width:960px;margin:0 auto;padding:1rem 1.2rem 4rem}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.6rem;margin-bottom:1.4rem;position:relative;overflow:hidden}
+    .card::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(168,85,247,.05) 0%,transparent 60%);pointer-events:none}
+    .section-label{font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:.08em;color:var(--a4);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
+
+    /* CONTROLS */
+    .controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+    @media(max-width:540px){.controls-grid{grid-template-columns:1fr}}
+    .input-group{display:flex;flex-direction:column;gap:.5rem}
+    .runner-label{display:flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:800;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+    .label-av{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid var(--a1)}
+    .label-av.s2{border-color:var(--a2)}
+    .slider-row{display:flex;align-items:center;gap:.8rem}
+    input[type=range]{-webkit-appearance:none;flex:1;height:6px;border-radius:10px;outline:none;cursor:pointer}
+    .rs{background:linear-gradient(to right,var(--a1) 0%,var(--a1) var(--pct,25%),#2a2250 var(--pct,25%))}
+    .rsh{background:linear-gradient(to right,var(--a2) 0%,var(--a2) var(--pct,25%),#2a2250 var(--pct,25%))}
+    .rd{background:linear-gradient(to right,var(--a3) 0%,var(--a3) var(--pct,46%),#2a2250 var(--pct,46%))}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:3px solid var(--bg);cursor:pointer;box-shadow:0 0 8px rgba(255,255,255,.3)}
+    .rs::-webkit-slider-thumb{background:var(--a1)}
+    .rsh::-webkit-slider-thumb{background:var(--a2)}
+    .rd::-webkit-slider-thumb{background:var(--a3)}
+    .spd-val{min-width:56px;text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.3rem .5rem;font-weight:900;font-size:1rem;font-family:'Bangers',cursive;letter-spacing:.04em}
+    .spd-val.s{color:var(--a1)}.spd-val.sh{color:var(--a2)}.spd-val.d{color:var(--a3)}
+    .dir-full{grid-column:1/-1}
+    .dir-opts{display:flex;gap:.8rem;flex-wrap:wrap}
+    .dir-opt{flex:1;min-width:160px;cursor:pointer}
+    .dir-opt input{display:none}
+    .opt-box{display:flex;align-items:center;gap:.6rem;padding:.85rem 1rem;border-radius:14px;border:2px solid var(--border);background:var(--surface2);transition:all .2s;font-weight:700;font-size:.9rem}
+    .dir-opt input:checked~.opt-box{border-color:var(--a4);background:rgba(168,85,247,.15);box-shadow:0 0 12px rgba(168,85,247,.2)}
+    .opt-em{font-size:1.5rem}
+    .btn-start{width:100%;padding:1rem;border:none;border-radius:16px;background:linear-gradient(135deg,#ff6b6b,#a855f7);color:white;font-family:'Bangers',cursive;font-size:1.5rem;letter-spacing:.1em;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 24px rgba(168,85,247,.35);margin-top:1rem}
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(255,107,107,.45)}
+
+    /* TRACK */
+    .track-card{background:#0d1b2e;border:1px solid var(--border);border-radius:20px;padding:1.6rem 1.2rem;display:none}
+    .track-card.visible{display:block}
+    .ruler{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);font-weight:700;padding:0 2px;margin-bottom:.3rem}
+    .track-lane{position:relative;width:100%;height:130px;background:linear-gradient(180deg,#0a1929,#0d1f38,#0a1929);border-radius:12px;border:2px solid #1e3a5f;overflow:visible}
+    .track-lane::after{content:'';position:absolute;top:50%;left:36px;right:36px;border-top:2px dashed rgba(30,58,95,.9);pointer-events:none}
+    .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(30,58,95,.5)}
+    .gate{position:absolute;top:0;bottom:0;width:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.5rem;z-index:4;background:rgba(13,27,46,.7)}
+    .gate-l{left:0;border-radius:10px 0 0 10px}.gate-r{right:0;border-radius:0 10px 10px 0}
+    .gate-lbl{font-size:.55rem;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+    .gap-line{position:absolute;top:18px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2));opacity:.65;z-index:3}
+
+    /* RUNNERS */
+    .runner{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:10;width:60px;margin-left:-30px}
+    .rphoto{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid var(--a1);box-shadow:0 0 10px rgba(255,107,107,.5);display:block;transition:transform .1s}
+    #sahala-runner .rphoto{border-color:var(--a2);box-shadow:0 0 10px rgba(78,205,196,.5)}
+    .rname{font-size:.65rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 4px #000}
+    #sana-runner .rname{color:var(--a1)}#sahala-runner .rname{color:var(--a2)}
+    .rtag{font-size:.58rem;font-weight:700;color:rgba(255,255,255,.6);white-space:nowrap}
+    @keyframes abounce{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.14) rotate(4deg)}}
+    .runner.fast .rphoto{animation:abounce .35s ease-in-out infinite}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem}
+    @media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+    .stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1rem;text-align:center}
+    .stat-val{font-family:'Bangers',cursive;font-size:2rem;letter-spacing:.04em;line-height:1}
+    .sv-gap{color:var(--a3)}.sv-rel{color:var(--a2)}.sv-eta{color:var(--a1)}
+    .stat-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:.3rem}
+
+    /* FORMULA */
+    .formula-bar{background:rgba(78,205,196,.07);border:1px solid rgba(78,205,196,.2);border-radius:12px;padding:.7rem 1rem;font-size:.83rem;font-weight:700;color:var(--a2);font-family:'Courier New',monospace;margin-top:.8rem;text-align:center;letter-spacing:.03em}
+
+    /* PROGRESS */
+    .progress-wrap{width:100%;height:8px;background:var(--surface2);border-radius:8px;margin-top:1rem;overflow:hidden}
+    .progress-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--a1),var(--a4));width:0%;transition:width .1s linear}
+
+    /* COMMENTARY */
+    .commentary-box{margin-top:1.2rem;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:14px;padding:.9rem 1.2rem;min-height:54px;display:flex;align-items:center;gap:.7rem;font-size:.92rem;font-weight:700;color:var(--text);transition:transform .3s cubic-bezier(.175,.885,.32,1.275)}
+    .c-icon{font-size:1.4rem;flex-shrink:0}
+
+    /* ETERNAL CHASE */
+    .eternal-box{display:none;background:rgba(255,230,109,.08);border:2px dashed rgba(255,230,109,.4);border-radius:16px;padding:1.4rem;text-align:center;margin-top:1rem}
+    .eternal-box.show{display:block}
+    .eternal-title{font-family:'Bangers',cursive;font-size:1.6rem;color:var(--a3);letter-spacing:.06em;margin-bottom:.6rem}
+    .eternal-photos{display:inline-flex;gap:.6rem;align-items:center;margin:.5rem 0;animation:echase 1.8s ease-in-out infinite}
+    .eternal-photos img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+    .eternal-photos img:first-child{border:2px solid var(--a1)}.eternal-photos img:last-child{border:2px solid var(--a2)}
+    @keyframes echase{0%{transform:translateX(-12px)}50%{transform:translateX(12px)}100%{transform:translateX(-12px)}}
+    .eternal-text{font-size:.9rem;color:var(--muted);font-weight:700;line-height:1.6;margin-top:.4rem}
+
+    /* MEETING OVERLAY */
+    .meet-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:1.2rem}
+    .meet-overlay.show{display:flex}
+    .meet-banner{background:linear-gradient(135deg,#ff6b6b,#a855f7,#4ecdc4);border-radius:24px;padding:.22rem .28rem;max-width:90vw;animation:bpop .5s cubic-bezier(.175,.885,.32,1.275)}
+    @keyframes bpop{from{transform:scale(.3) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+    .meet-inner{background:#0f0c1a;border-radius:22px;padding:2rem 2.5rem;text-align:center}
+    .meet-photos{display:flex;justify-content:center;align-items:center;margin-bottom:1rem}
+    .meet-photos img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid white}
+    .meet-photos img:first-child{border-color:var(--a1);margin-right:-12px;z-index:2;position:relative}
+    .meet-photos img:last-child{border-color:var(--a2)}
+    .meet-spark{font-size:2rem;z-index:3;position:relative}
+    .meet-title{font-family:'Bangers',cursive;font-size:clamp(1.5rem,5vw,2.4rem);letter-spacing:.08em;background:linear-gradient(90deg,#ff6b6b,#ffe66d,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;display:block}
+    .meet-detail{font-size:.95rem;color:var(--muted);font-weight:700;line-height:1.5}
+    .meet-close{margin-top:1.2rem;background:linear-gradient(135deg,#ff6b6b,#a855f7);border:none;border-radius:12px;color:white;font-family:'Bangers',cursive;font-size:1.2rem;letter-spacing:.08em;padding:.6rem 2rem;cursor:pointer;transition:transform .15s}
+    .meet-close:hover{transform:scale(1.05)}
+
+    /* CONFETTI */
+    #confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:999}
+
+    /* TRACK PULSE */
+    @keyframes tpulse{0%{box-shadow:none}50%{box-shadow:0 0 30px rgba(255,230,109,.6)}100%{box-shadow:none}}
+    .track-lane.meeting{animation:tpulse .45s ease 3}
+  </style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- OVERLAY -->
+<div class="meet-overlay" id="meetOverlay">
+  <div class="meet-banner">
+    <div class="meet-inner">
+      <div class="meet-photos">
+        <img src="sana.png" alt="Sana"/>
+        <span class="meet-spark">💥</span>
+        <img src="sahala.png" alt="Sahala"/>
+      </div>
+      <span class="meet-title" id="meetTitle">COLLISION CONFIRMED!</span>
+      <div class="meet-detail" id="meetDetail">Sir's Joke Verified ✅</div>
+      <button class="meet-close" onclick="closeMeet()">🔁 Run Again</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="title-badge"><div class="title-inner"><span>⚡ RELATIVE SPEED RACE ⚡</span></div></div>
+  <div class="subtitle">A Comic-Style Physics Demo starring Sana &amp; Sahala 🏃‍♀️💨🏃‍♂️</div>
+  <div class="prof-tag">📚 Inspired by a legendary professor's joke</div>
+</header>
+
+<div class="container">
+
+  <!-- CONTROLS -->
+  <div class="card">
+    <div class="section-label">⚙️ Race Setup</div>
+    <div class="controls-grid">
+
+      <div class="input-group">
+        <label class="runner-label"><img src="sana.png" class="label-av" alt="Sana"/> Sana's Speed</label>
+        <div class="slider-row">
+          <input type="range" id="sanaSpeed" class="rs" min="1" max="20" value="5" step="0.5" oninput="upd('s')"/>
+          <span class="spd-val s" id="sanaVal">5.0</span>
+        </div>
+        <small style="color:var(--muted);font-size:.72rem;font-weight:700">m/s (1–20)</small>
+      </div>
+
+      <div class="input-group">
+        <label class="runner-label"><img src="sahala.png" class="label-av s2" alt="Sahala"/> Sahala's Speed</label>
+        <div class="slider-row">
+          <input type="range" id="sahalaSpeed" class="rsh" min="1" max="20" value="5" step="0.5" oninput="upd('sh')"/>
+          <span class="spd-val sh" id="sahalaVal">5.0</span>
+        </div>
+        <small style="color:var(--muted);font-size:.72rem;font-weight:700">m/s (1–20)</small>
+      </div>
+
+      <div class="input-group dir-full">
+        <label style="color:var(--muted);font-size:.88rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.3rem">Direction Mode</label>
+        <div class="dir-opts">
+          <label class="dir-opt"><input type="radio" name="dir" value="toward" checked/>
+            <div class="opt-box"><span class="opt-em">🤝</span><div><div style="font-size:.85rem;font-weight:800">Running Toward</div><div style="font-size:.72rem;color:var(--muted)">Opposite directions · v₁+v₂</div></div></div></label>
+          <label class="dir-opt"><input type="radio" name="dir" value="chase"/>
+            <div class="opt-box"><span class="opt-em">🏃</span><div><div style="font-size:.85rem;font-weight:800">Chase Mode</div><div style="font-size:.72rem;color:var(--muted)">Same direction · |v₁−v₂|</div></div></div></label>
+        </div>
+      </div>
+
+      <div class="input-group dir-full">
+        <label style="color:var(--muted);font-size:.88rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase">Max Simulation Time</label>
+        <div class="slider-row">
+          <input type="range" id="maxDur" class="rd" min="5" max="120" value="60" step="5" oninput="upd('d')"/>
+          <span class="spd-val d" id="durVal">60</span>
+          <small style="color:var(--muted);font-size:.72rem;font-weight:700">sec</small>
+        </div>
+      </div>
+
+    </div>
+    <button class="btn-start" onclick="startRace()">🚀 START THE RACE!</button>
+  </div>
+
+  <!-- ETERNAL CHASE -->
+  <div class="eternal-box" id="eternalBox">
+    <div class="eternal-title">∞ THE ETERNAL CHASE</div>
+    <div class="eternal-photos">
+      <img src="sana.png" alt="Sana"/><span style="font-size:1.2rem">💨</span><img src="sahala.png" alt="Sahala"/>
+    </div>
+    <div class="eternal-text">
+      Same speed, same direction?<br>
+      This is basically <strong style="color:var(--a3)">Tom and Jerry</strong> now 🐱🐭<br>
+      They'll run forever and <em>never</em> meet 😩<br>
+      <span style="color:var(--a2)">Relative speed = 0 m/s → Meeting time = ∞</span>
+    </div>
+  </div>
+
+  <!-- TRACK -->
+  <div class="track-card" id="trackCard">
+    <div class="section-label">🏟️ The Track — 200m</div>
+    <div class="ruler"><span>0m</span><span>50m</span><span>100m</span><span>150m</span><span>200m</span></div>
+    <div class="track-lane" id="trackLane">
+      <div class="tick" style="left:25%"></div>
+      <div class="tick" style="left:50%"></div>
+      <div class="tick" style="left:75%"></div>
+      <div class="gate gate-l"><span>🚪</span><span class="gate-lbl">A</span></div>
+      <div class="gate gate-r"><span>🚪</span><span class="gate-lbl">B</span></div>
+      <div class="gap-line" id="gapLine" style="left:5%;width:90%"></div>
+      <div class="runner" id="sana-runner" style="left:5%">
+        <img src="sana.png" class="rphoto" alt="Sana"/>
+        <div class="rname">Sana</div>
+        <div class="rtag" id="sanaTag">5 m/s</div>
+      </div>
+      <div class="runner" id="sahala-runner" style="left:95%">
+        <img src="sahala.png" class="rphoto" alt="Sahala"/>
+        <div class="rname">Sahala</div>
+        <div class="rtag" id="sahalaTag">5 m/s</div>
+      </div>
+    </div>
+
+    <div class="formula-bar" id="formulaBar">Mode: Toward Each Other | Relative Speed = v₁ + v₂ | Time = 200 / (v₁+v₂)</div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val sv-gap" id="statGap">200</div><div class="stat-lbl">📏 Gap (m)</div></div>
+      <div class="stat-box"><div class="stat-val sv-rel" id="statRel">—</div><div class="stat-lbl">⚡ Rel. Speed (m/s)</div></div>
+      <div class="stat-box"><div class="stat-val sv-eta" id="statETA">—</div><div class="stat-lbl">⏱️ ETA (sec)</div></div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="commentary-box" id="commentaryBox">
+      <span class="c-icon">💬</span>
+      <span id="commentaryText">Race is about to begin! 🎬</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// SLIDER UPDATES
+function upd(w){
+  if(w==='s'){const v=parseFloat(document.getElementById('sanaSpeed').value);document.getElementById('sanaVal').textContent=v.toFixed(1);pct('sanaSpeed',1,20)}
+  else if(w==='sh'){const v=parseFloat(document.getElementById('sahalaSpeed').value);document.getElementById('sahalaVal').textContent=v.toFixed(1);pct('sahalaSpeed',1,20)}
+  else{const v=parseFloat(document.getElementById('maxDur').value);document.getElementById('durVal').textContent=v;pct('maxDur',5,120)}
+}
+function pct(id,mn,mx){const el=document.getElementById(id);el.style.setProperty('--pct',(parseFloat(el.value)-mn)/(mx-mn)*100+'%')}
+['s','sh','d'].forEach(upd);
+
+// COMMENTARY
+const TC=[
+  {p:0,i:'🎬',t:"And they're off! The 200m gauntlet begins!"},
+  {p:12,i:'😴',t:"Still far apart... Sahala hasn't even broken a sweat."},
+  {p:25,i:'🚶',t:"Sana warming up. Sahala still looks like she's on a Sunday stroll 😌"},
+  {p:40,i:'👀',t:"They can almost SEE each other. Tension. Rising. 👀"},
+  {p:52,i:'😤',t:"Halfway there! Physics class flashback hitting different 📚"},
+  {p:65,i:'🥵',t:"Sana sprinting for her LIFE 🥵 Sahala still got that main-character energy."},
+  {p:78,i:'💥',t:"Gap closing... closing... CONTACT incoming! 💥"},
+  {p:88,i:'🚨',t:"DANGER ZONE! The professor's joke is becoming REAL!"},
+  {p:95,i:'😱',t:"IMMINENT COLLISION! Brace yourselves!!"},
+];
+const CC=[
+  {p:0,i:'🏃',t:"Chase mode activated! Fast & Furious? No — it's physics class."},
+  {p:15,i:'😅',t:"Sahala strolling like she has zero deadlines 😌 Sana is closing in..."},
+  {p:30,i:'🐢',t:"Gap shrinking... slowly... like dial-up internet."},
+  {p:50,i:'😬',t:"Halfway to catch-up! Sahala, check your rearview mirror."},
+  {p:65,i:'🎯',t:"Sana locked on. Nothing stopping her now except physics."},
+  {p:78,i:'💨',t:"The hunter is closing in!! Sahala, RUN FASTER!"},
+  {p:88,i:'🫣',t:"She's RIGHT THERE! This is what relative speed looks like!"},
+  {p:95,i:'😱',t:"CATCH-UP IMMINENT! Sir would be SO proud right now!!"},
+];
+let lastCp=-1;
+function getComment(pct,mode){const b=mode==='toward'?TC:CC;let best=b[0];for(const c of b)if(pct>=c.p)best=c;return best}
+function setComment(i,t){
+  document.querySelector('.c-icon').textContent=i;
+  document.getElementById('commentaryText').textContent=t;
+  const box=document.getElementById('commentaryBox');
+  box.style.transform='scale(1.03)';setTimeout(()=>box.style.transform='',350);
+}
+
+// CONFETTI
+function confetti(){
+  const cv=document.getElementById('confetti-canvas'),cx=cv.getContext('2d');
+  cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const cols=['#ff6b6b','#ffe66d','#4ecdc4','#a855f7','#ff9f43','#54a0ff','#fff'];
+  const pts=Array.from({length:220},()=>({
+    x:Math.random()*cv.width,y:-20,r:Math.random()*7+3,
+    color:cols[Math.floor(Math.random()*cols.length)],
+    vx:(Math.random()-.5)*3,vy:Math.random()*4+2,ta:0,ts:Math.random()*.15+.05
+  }));
+  let t=0;
+  function draw(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{cx.save();cx.translate(p.x,p.y);cx.rotate(p.ta);cx.beginPath();cx.arc(0,0,p.r,0,Math.PI*2);cx.fillStyle=p.color;cx.fill();cx.restore();p.x+=p.vx+Math.sin(t*.04)*1.2;p.y+=p.vy;p.ta+=p.ts});
+    t++;if(t<220)requestAnimationFrame(draw);else cx.clearRect(0,0,cv.width,cv.height);
+  }
+  draw();
+}
+
+// RACE
+let animId=null,startTime=null;
+function startRace(){
+  if(animId){cancelAnimationFrame(animId);animId=null}
+  lastCp=-1;
+  const v1=parseFloat(document.getElementById('sanaSpeed').value);
+  const v2=parseFloat(document.getElementById('sahalaSpeed').value);
+  const maxD=parseFloat(document.getElementById('maxDur').value);
+  const dir=document.querySelector('input[name="dir"]:checked').value;
+
+  document.getElementById('trackCard').classList.add('visible');
+  document.getElementById('eternalBox').classList.remove('show');
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('sanaTag').textContent=v1+' m/s';
+  document.getElementById('sahalaTag').textContent=v2+' m/s';
+  document.getElementById('sana-runner').style.left='5%';
+  document.getElementById('sahala-runner').style.left='95%';
+  const gl=document.getElementById('gapLine');gl.style.left='5%';gl.style.width='90%';
+
+  // Eternal chase
+  if(dir==='chase'&&Math.abs(v1-v2)<.001){
+    document.getElementById('eternalBox').classList.add('show');
+    document.getElementById('statRel').textContent='0';
+    document.getElementById('statETA').textContent='∞';
+    document.getElementById('statGap').textContent='200';
+    document.getElementById('formulaBar').textContent='Chase Mode | v₁ = v₂ → Rel. Speed = 0 m/s → Time = ∞ 😩';
+    setComment('🐱',"Same speed, same direction — this is Tom and Jerry now 🐭 They'll run forever!");
+    eternalAnim(v1);return;
+  }
+
+  let relSpd,meetT;
+  if(dir==='toward'){relSpd=v1+v2;meetT=200/relSpd;
+    document.getElementById('formulaBar').textContent=`Toward | Rel. Speed = ${v1}+${v2} = ${relSpd.toFixed(2)} m/s | Time = 200÷${relSpd.toFixed(2)} = ${meetT.toFixed(2)}s`
+  }else{relSpd=Math.abs(v1-v2);meetT=200/relSpd;
+    document.getElementById('formulaBar').textContent=`Chase | Rel. Speed = |${v1}−${v2}| = ${relSpd.toFixed(2)} m/s | Time = 200÷${relSpd.toFixed(2)} = ${meetT.toFixed(2)}s`
+  }
+  document.getElementById('statRel').textContent=relSpd.toFixed(2);
+  startTime=null;
+  setComment('🎬',"And they're off! The 200m gauntlet begins! 🏁");
+
+  function animate(ts){
+    if(!startTime)startTime=ts;
+    const el=(ts-startTime)/1000;
+    let sM,shM;
+    if(dir==='toward'){sM=Math.min(v1*el,200);shM=Math.max(200-v2*el,0)}
+    else{sM=v1*el;shM=200+v2*el}
+    const gap=Math.max(shM-sM,0);
+    const prog=Math.min((200-gap)/200*100,100);
+    document.getElementById('statGap').textContent=gap.toFixed(1);
+    document.getElementById('statETA').textContent=Math.max(meetT-el,0).toFixed(1);
+    document.getElementById('progressFill').style.width=prog+'%';
+    const c=getComment(prog,dir);if(c.p!==lastCp){lastCp=c.p;setComment(c.i,c.t)}
+    const TL=90,TO=5;
+    const sP=TO+(Math.min(sM,200)/200)*TL;
+    const shP=TO+(Math.min(shM,200)/200)*TL;
+    document.getElementById('sana-runner').style.left=sP+'%';
+    document.getElementById('sahala-runner').style.left=shP+'%';
+    const L=Math.min(sP,shP),R=Math.max(sP,shP);
+    gl.style.left=L+'%';gl.style.width=Math.max(R-L,0)+'%';
+    const sr=document.getElementById('sana-runner'),shr=document.getElementById('sahala-runner');
+    if(v1>v2+1.5){sr.classList.add('fast');shr.classList.remove('fast')}
+    else if(v2>v1+1.5){shr.classList.add('fast');sr.classList.remove('fast')}
+    else{sr.classList.remove('fast');shr.classList.remove('fast')}
+    if(el>=Math.min(meetT,maxD)||gap<.5){
+      document.getElementById('statGap').textContent='0.0';
+      document.getElementById('statETA').textContent='0.0';
+      document.getElementById('progressFill').style.width='100%';
+      sr.classList.remove('fast');shr.classList.remove('fast');
+      const lane=document.getElementById('trackLane');lane.classList.add('meeting');setTimeout(()=>lane.classList.remove('meeting'),1400);
+      const timedOut=el>=maxD&&el<meetT-.1;
+      setTimeout(()=>{showMeet(dir,meetT,v1,v2,timedOut);confetti()},500);return;
+    }
+    animId=requestAnimationFrame(animate);
+  }
+  animId=requestAnimationFrame(animate);
+}
+
+function eternalAnim(v1){
+  startTime=null;
+  const TL=90,TO=5;
+  const gl=document.getElementById('gapLine');
+  function frame(ts){
+    if(!startTime)startTime=ts;
+    const el=(ts-startTime)/1000;
+    const ph=(el%20)/20;
+    const sP=TO+((ph*200)%200)/200*TL;
+    const shP=TO+(((ph*200)+200)%200)/200*TL;
+    document.getElementById('sana-runner').style.left=sP+'%';
+    document.getElementById('sahala-runner').style.left=shP+'%';
+    gl.style.left=TO+'%';gl.style.width=TL+'%';
+    animId=requestAnimationFrame(frame);
+  }
+  animId=requestAnimationFrame(frame);
+}
+
+function showMeet(dir,meetT,v1,v2,timedOut){
+  const title=document.getElementById('meetTitle'),detail=document.getElementById('meetDetail');
+  if(timedOut){title.textContent="TIME'S UP!";detail.textContent=`Sim ended at max time. They would've met in ${meetT.toFixed(2)}s!`}
+  else if(dir==='toward'){title.textContent='COLLISION CONFIRMED!';detail.textContent=`Sir's Joke Verified ✅ — Met after ${meetT.toFixed(2)}s, ${(v1*meetT).toFixed(1)}m from Gate A!`}
+  else{title.textContent='CATCH-UP COMPLETE!';detail.textContent=`Sana caught Sahala in ${meetT.toFixed(2)}s! Rel. speed was ${Math.abs(v1-v2).toFixed(2)} m/s. Sir would be proud 🏆`}
+  document.getElementById('meetOverlay').classList.add('show');
+  setComment('🎉',"They met! Physics wins again! Sir's joke has been SCIENTIFICALLY validated! 🎉🥳");
+}
+
+function closeMeet(){
+  document.getElementById('meetOverlay').classList.remove('show');
+  if(animId){cancelAnimationFrame(animId);animId=null}
+  document.getElementById('sana-runner').style.left='5%';
+  document.getElementById('sahala-runner').style.left='95%';
+  const gl=document.getElementById('gapLine');gl.style.left='5%';gl.style.width='90%';
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('statGap').textContent='200';
+  document.getElementById('statETA').textContent='—';
+  document.getElementById('statRel').textContent='—';
+  setComment('💬','Race reset! Adjust speeds and go again 🏁');
+}
+</script>
+</body>
+</html>
